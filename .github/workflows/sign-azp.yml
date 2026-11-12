@@ -1,41 +1,23 @@
+# centralized-by: HereLiesAz/workflows
+# central-source-path: .github/workflows/sign-azp.yml
+# central-source-sha256: b39231f2b46f59002da5aa8576285d268b7d4261da43dae1dfb0d5ddba572524
+# This file intentionally contains no repository secrets.
+# central-run-tracker: HereLiesAz/workflows
 name: sign-azp
-# Restored locally from the central registry snapshot (registry/1305373490/sign-azp-fcd21605.source.yml).
-# After a release is published, sign its .azp assets with the publisher key and re-upload them.
-# Auto-signs every future release; dispatch it to sign an existing one. Never touches the repo build.
 on:
   release:
     types: [published, released]
   workflow_dispatch:
-permissions:
-  contents: write
+permissions: {}
 jobs:
-  sign:
+  central:
+    name: Hand-off
     runs-on: ubuntu-latest
+    timeout-minutes: 2
     steps:
-      - uses: actions/setup-node@v4
-        with: { node-version: '20' }
-      - name: Sign released .azp assets
+      - name: Point to central result
         env:
-          AZP_PRIVATE_KEY: ${{ secrets.AZP_PRIVATE_KEY }}
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name }}
-        run: |
-          if [ -z "$AZP_PRIVATE_KEY" ]; then echo "AZP_PRIVATE_KEY not set - skipping"; exit 0; fi
-          TAG="${TAG:-$(gh release view -R "$GITHUB_REPOSITORY" --json tagName -q .tagName 2>/dev/null || true)}"
-          if [ -z "$TAG" ]; then echo "no release to sign"; exit 0; fi
-          npm install --no-audit --no-fund @azphalt/azp
-          mkdir sign && cd sign
-          if ! gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p '*.azp'; then echo "no .azp assets"; exit 0; fi
-          node -e '
-            const fs = require("fs");
-            const { signAzp } = require("@azphalt/azp");
-            const pk = process.env.AZP_PRIVATE_KEY;
-            let n = 0;
-            for (const f of fs.readdirSync(".").filter((x) => x.endsWith(".azp"))) {
-              fs.writeFileSync(f, signAzp(fs.readFileSync(f), { privateKey: pk }));
-              console.log("signed " + f);
-              n++;
-            }
-            if (!n) console.log("no .azp files downloaded");
-          '
-          gh release upload "$TAG" *.azp --clobber -R "$GITHUB_REPOSITORY" || true
+          STATUS_CONTEXT: .github/workflows/sign-azp.yml
+          TARGET_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        shell: bash
+        run: "set -euo pipefail\n# The build runs in HereLiesAz/workflows. Its result is reported on this commit as the\n# commit status named below: pending when the central run starts, then success or\n# failure. This job only points there and ends, so it never holds a runner while the\n# central run waits for one. (Trackers that followed the central run job-by-job held a\n# runner each for the whole build; under the account's concurrent-job limit they\n# starved the very runs they were waiting on: 2026-10-01, illumera waited 3h to start.)\n# No status at all means the gateway intentionally skipped this event.\n{\n  echo \"### Runs in HereLiesAz/workflows\"\n  echo\n  echo \"Result: commit status \\`$STATUS_CONTEXT\\` on \\`$TARGET_SHA\\`.\"\n  echo \"Central runs: $GITHUB_SERVER_URL/HereLiesAz/workflows/actions\"\n} >> \"$GITHUB_STEP_SUMMARY\"\necho \"Result is reported as commit status '$STATUS_CONTEXT' on $TARGET_SHA.\"\n"
