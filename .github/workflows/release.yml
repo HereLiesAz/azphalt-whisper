@@ -1,6 +1,6 @@
 # centralized-by: HereLiesAz/workflows
 # central-source-path: .github/workflows/release.yml
-# central-source-sha256: a2ea8452ba3fce9029ebed5a50c7d1032eb524fee35f7f30d7dd3cb4c192066d
+# central-source-sha256: fc946029efec82017cc08ca2a930e3a83db228b23f47637a5b5ee42e5b9c1085
 # This file intentionally contains no repository secrets.
 # central-run-tracker: HereLiesAz/workflows
 name: release

@@ -1,6 +1,6 @@
 # centralized-by: HereLiesAz/workflows
 # central-source-path: .github/workflows/sign-azp.yml
-# central-source-sha256: b39231f2b46f59002da5aa8576285d268b7d4261da43dae1dfb0d5ddba572524
+# central-source-sha256: 53a30fc588220b48e074b00664131f24db2c18eacab7d37325b292fe6afad994
 # This file intentionally contains no repository secrets.
 # central-run-tracker: HereLiesAz/workflows
 name: sign-azp
