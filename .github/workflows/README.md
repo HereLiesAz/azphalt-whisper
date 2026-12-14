@@ -10,7 +10,5 @@ A grey unknown badge means no recorded outcome. No logs are stored in this READM
 
 | Workflow | Execution | Outcome |
 | --- | --- | --- |
-| release | Central | [![Latest outcome](https://workflows.hereliesaz.workers.dev/outcome/1305373490?workflow=.github%2Fworkflows%2Frelease.yml)](https://workflows.hereliesaz.workers.dev/outcome/1305373490?workflow=.github%2Fworkflows%2Frelease.yml&view=run) |
-| sign-azp | Central | [![Latest outcome](https://workflows.hereliesaz.workers.dev/outcome/1305373490?workflow=.github%2Fworkflows%2Fsign-azp.yml)](https://workflows.hereliesaz.workers.dev/outcome/1305373490?workflow=.github%2Fworkflows%2Fsign-azp.yml&view=run) |
 
 <!-- central-workflow-outcomes:end -->
